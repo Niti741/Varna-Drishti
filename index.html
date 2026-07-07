@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varna Drishti - Color Vision Deficiency Simulator</title>
+  
+  <!-- Meta tags for SEO -->
+  <meta name="description" content="Varna Drishti is an interactive, light-themed web tool that simulates how images look under different color vision deficiencies like Protanopia, Deuteranopia, Tritanopia, and Achromatopsia.">
+  <meta name="keywords" content="color blindness, color vision deficiency, protanopia, deuteranopia, tritanopia, achromatopsia, cvd simulator, color blindness test, varna drishti">
+  <meta name="author" content="Antigravity Pair Programmer">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SVG Filters Definition for Color Blindness Simulation -->
+  <svg id="cvd-filters-svg" style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
+    <defs>
+      <!-- We will dynamically edit the values of this filter using JS -->
+      <filter id="cvd-filter" color-interpolation-filters="sRGB">
+        <feColorMatrix id="cvd-matrix" type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          0 0 0 1 0
+        " />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>Varna Drishti</h1>
+          <span class="tagline">Color Vision Deficiency Simulator</span>
+        </div>
+      </div>
+      
+      <div class="header-badges">
+        <span class="badge badge-light">Light Mode Only</span>
+        <span class="badge badge-primary">High Fidelity</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      
+      <!-- Left Panel: Controls & Inputs -->
+      <aside class="sidebar-panel">
+        
+        <!-- Section 1: Upload / Load Image -->
+        <section class="control-card">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            1. Select Image
+          </h2>
+          
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-content">
+              <svg class="upload-icon" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <p class="upload-text"><strong>Drag & drop</strong> image here or <span class="browse-link">browse</span></p>
+              <p class="upload-subtext">Supports PNG, JPG, WEBP. You can also paste (Ctrl+V).</p>
+            </div>
+          </div>
+          <input type="file" id="file-input" accept="image/*" style="opacity: 0; width: 0; height: 0; position: absolute; pointer-events: none;">
+
+          <div class="preset-gallery">
+            <p class="gallery-title">Or try a preset sample:</p>
+            <div class="preset-items">
+              <button class="preset-btn active" data-sample="fruits" title="Fruits Basket">
+                <span class="preset-dot" style="background-color: #ff5e57;"></span> Fruits
+              </button>
+              <button class="preset-btn" data-sample="spectrum" title="Color Spectrum Wheel">
+                <span class="preset-dot" style="background: linear-gradient(90deg, red, yellow, green, blue, violet);"></span> Spectrum
+              </button>
+              <button class="preset-btn" data-sample="balloons" title="Hot Air Balloons">
+                <span class="preset-dot" style="background-color: #0be881;"></span> Balloons
+              </button>
+              <button class="preset-btn" data-sample="flowers" title="Colorful Flowers">
+                <span class="preset-dot" style="background-color: #ffd32a;"></span> Flowers
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Color Vision Mode Selector -->
+        <section class="control-card">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            2. Color Vision Type
+          </h2>
+          
+          <div class="vision-grid">
+            <!-- Normal -->
+            <label class="vision-card active" for="cvd-normal">
+              <input type="radio" name="vision-mode" id="cvd-normal" value="normal" checked>
+              <span class="vision-card-ui">
+                <span class="vision-name">Normal Vision</span>
+                <span class="vision-desc">Full trichromacy (typical spectrum)</span>
+              </span>
+            </label>
+
+            <!-- Protanopia -->
+            <label class="vision-card" for="cvd-protanopia">
+              <input type="radio" name="vision-mode" id="cvd-protanopia" value="protanopia">
+              <span class="vision-card-ui">
+                <span class="vision-name">Protanopia</span>
+                <span class="vision-desc">Red-blind (L-cone absent)</span>
+              </span>
+            </label>
+
+            <!-- Deuteranopia -->
+            <label class="vision-card" for="cvd-deuteranopia">
+              <input type="radio" name="vision-mode" id="cvd-deuteranopia" value="deuteranopia">
+              <span class="vision-card-ui">
+                <span class="vision-name">Deuteranopia</span>
+                <span class="vision-desc">Green-blind (M-cone absent)</span>
+              </span>
+            </label>
+
+            <!-- Tritanopia -->
+            <label class="vision-card" for="cvd-tritanopia">
+              <input type="radio" name="vision-mode" id="cvd-tritanopia" value="tritanopia">
+              <span class="vision-card-ui">
+                <span class="vision-name">Tritanopia</span>
+                <span class="vision-desc">Blue-blind (S-cone absent)</span>
+              </span>
+            </label>
+
+            <!-- Achromatopsia -->
+            <label class="vision-card" for="cvd-achromatopsia">
+              <input type="radio" name="vision-mode" id="cvd-achromatopsia" value="achromatopsia">
+              <span class="vision-card-ui">
+                <span class="vision-name">Achromatopsia</span>
+                <span class="vision-desc">Total color-blindness (monochromacy)</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Severity Control -->
+          <div class="severity-container disabled" id="severity-container">
+            <div class="severity-header">
+              <span class="severity-label">Simulation Severity</span>
+              <span class="severity-value" id="severity-val-display">100%</span>
+            </div>
+            <div class="range-slider-wrapper">
+              <input type="range" id="severity-slider" min="0" max="100" value="100" step="1" disabled>
+              <div class="slider-ticks">
+                <span>Trichromacy (0%)</span>
+                <span>Dichromacy (100%)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Comparison View Mode -->
+        <section class="control-card">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+            3. Comparison Style
+          </h2>
+          
+          <div class="compare-modes">
+            <button class="compare-btn active" data-mode="split" id="btn-mode-split">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><polyline points="8 8 4 12 8 16"></polyline><polyline points="16 8 20 12 16 16"></polyline></svg>
+              Split Screen
+            </button>
+            <button class="compare-btn" data-mode="side" id="btn-mode-side">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="9" height="18" rx="1"></rect><rect x="13" y="3" width="9" height="18" rx="1"></rect></svg>
+              Side-by-Side
+            </button>
+            <button class="compare-btn" data-mode="hover" id="btn-mode-hover">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Hover Toggle
+            </button>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- Center Panel: The Interactive Canvas/Viewer -->
+      <section class="viewer-panel">
+        
+        <!-- Viewer Toolbar -->
+        <div class="viewer-toolbar">
+          <div class="toolbar-left">
+            <span class="image-dimensions-label" id="image-dims">No image loaded</span>
+          </div>
+          
+          <div class="toolbar-right">
+            <!-- Eyedropper Toggle -->
+            <button class="tool-btn" id="btn-eyedropper" title="Color Picker (Eyedropper)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 22l1-1 3-3-3-3-1 1v6z"></path>
+                <path d="M12 12l10-10-2-2-10 10 2 2z"></path>
+                <path d="M9 15l6-6-2-2-6 6 2 2z"></path>
+              </svg>
+              <span>Eyedropper</span>
+            </button>
+
+            <span class="tool-divider"></span>
+
+            <!-- Zoom Controls -->
+            <button class="tool-btn" id="btn-zoom-in" title="Zoom In">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+            <button class="tool-btn" id="btn-zoom-out" title="Zoom Out">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+            <button class="tool-btn" id="btn-zoom-reset" title="Reset View">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Workbenches for different views -->
+        <div class="workbench-container" id="workbench">
+          
+          <!-- Viewport: Split Screen (Slider) Mode -->
+          <div class="viewport split-viewport active" id="viewport-split">
+            <div class="interactive-stage" id="stage-split">
+              <div class="image-wrapper original-wrapper">
+                <img id="img-split-original" src="" alt="Original View" draggable="false">
+              </div>
+              <div class="image-wrapper simulated-wrapper" id="split-simulated-container">
+                <img id="img-split-simulated" src="" alt="Simulated View" class="simulated-filtered" draggable="false">
+              </div>
+              <!-- Draggable Handle -->
+              <div class="split-handle" id="split-handle">
+                <div class="handle-bar"></div>
+                <div class="handle-button">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="8 17 3 12 8 7"></polyline><polyline points="16 17 21 12 16 7"></polyline></svg>
+                </div>
+              </div>
+            </div>
+            <!-- Labels -->
+            <div class="stage-label original-label">Original</div>
+            <div class="stage-label simulated-label" id="split-sim-label">Simulated</div>
+          </div>
+
+          <!-- Viewport: Side-by-Side Mode -->
+          <div class="viewport side-viewport" id="viewport-side">
+            <!-- Left Panel (Original) -->
+            <div class="side-panel-wrapper">
+              <div class="side-stage" id="stage-side-original">
+                <img id="img-side-original" src="" alt="Original View" draggable="false">
+              </div>
+              <div class="stage-label panel-label">Original</div>
+            </div>
+            
+            <!-- Right Panel (Simulated) -->
+            <div class="side-panel-wrapper">
+              <div class="side-stage" id="stage-side-simulated">
+                <img id="img-side-simulated" src="" alt="Simulated View" class="simulated-filtered" draggable="false">
+              </div>
+              <div class="stage-label panel-label" id="side-sim-label">Simulated</div>
+            </div>
+          </div>
+
+          <!-- Viewport: Hover Toggle Mode -->
+          <div class="viewport hover-viewport" id="viewport-hover">
+            <div class="interactive-stage" id="stage-hover">
+              <img id="img-hover" src="" alt="Hover Toggle View" class="simulated-filtered" draggable="false">
+            </div>
+            <div class="hover-instruction">Hover over the image (or tap & hold) to reveal the original colors</div>
+            <div class="stage-label hover-label" id="hover-state-label">Simulated</div>
+          </div>
+
+          <!-- Empty State Overlay -->
+          <div class="empty-state-overlay" id="empty-state">
+            <div class="empty-state-card">
+              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <h3>No Image Loaded</h3>
+              <p>Upload a photo or select a preset from the sidebar to begin color deficiency simulation.</p>
+            </div>
+          </div>
+
+          <!-- Eyedropper Info Tooltip overlay -->
+          <div class="eyedropper-tooltip" id="eyedropper-tooltip">
+            <div class="color-swatches">
+              <div class="swatch-group">
+                <span class="swatch-label">Original</span>
+                <span class="color-swatch" id="picker-orig-swatch"></span>
+                <span class="color-code" id="picker-orig-hex">#ffffff</span>
+                <span class="color-rgb" id="picker-orig-rgb">rgb(255, 255, 255)</span>
+              </div>
+              <div class="swatch-arrow">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </div>
+              <div class="swatch-group">
+                <span class="swatch-label">Simulated</span>
+                <span class="color-swatch" id="picker-sim-swatch"></span>
+                <span class="color-code" id="picker-sim-hex">#ffffff</span>
+                <span class="color-rgb" id="picker-sim-rgb">rgb(255, 255, 255)</span>
+              </div>
+            </div>
+            <div class="picker-coords" id="picker-coords">x: 0, y: 0</div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Right Panel: educational information & live spectrum -->
+      <aside class="info-panel">
+        
+        <!-- Live Color Spectrum Card -->
+        <section class="control-card">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Reference Spectrum
+          </h2>
+          <p class="card-subtitle">Real-time spectrum rendering for visual calibration.</p>
+          
+          <div class="spectrum-container">
+            <div class="spectrum-row">
+              <span class="spectrum-label">Original</span>
+              <div class="spectrum-bar original-spectrum"></div>
+            </div>
+            
+            <div class="spectrum-row">
+              <span class="spectrum-label" id="sim-spectrum-label">Simulated</span>
+              <div class="spectrum-bar simulated-spectrum simulated-filtered"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Educational / Informational Card -->
+        <section class="control-card educational-card">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            Vision Information
+          </h2>
+          
+          <div class="edu-content" id="edu-info-box">
+            <!-- Normal Vision Default -->
+            <div class="edu-state active" data-vision="normal">
+              <h3 class="edu-title">Normal Color Vision</h3>
+              <p class="edu-desc">Known scientifically as <strong>Trichromacy</strong>. The human eye typically contains three types of cone photoreceptors that absorb light in the short (S/blue), medium (M/green), and long (L/red) wavelengths.</p>
+              
+              <div class="edu-stats">
+                <div class="stat-item">
+                  <span class="stat-num">~92%</span>
+                  <span class="stat-lbl">Male Prevalence</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-num">~99.6%</span>
+                  <span class="stat-lbl">Female Prevalence</span>
+                </div>
+              </div>
+              <p class="edu-extra">Trichromats can perceive roughly 1 million distinct shades of colors, utilizing the combined signals of all three cone systems.</p>
+            </div>
+
+            <!-- Protanopia -->
+            <div class="edu-state" data-vision="protanopia">
+              <h3 class="edu-title">Protanopia</h3>
+              <p class="edu-desc">A form of red-green deficiency where the **Long-wavelength (L-cone)** photoreceptors are completely absent. Individuals cannot perceive red light.</p>
+              
+              <div class="edu-stats">
+                <div class="stat-item">
+                  <span class="stat-num">~1.0%</span>
+                  <span class="stat-lbl">Male Prevalence</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-num">~0.02%</span>
+                  <span class="stat-lbl">Female Prevalence</span>
+                </div>
+              </div>
+              
+              <h4 class="detail-subtitle">Visual Characteristics</h4>
+              <ul class="edu-details-list">
+                <li>Reds appear dark, dark grey, or almost black.</li>
+                <li>Oranges, yellows, and greens shift toward yellows.</li>
+                <li>Muted violet/lavender colors are indistinguishable from blue.</li>
+                <li>The neutral point (where colors look white/grey) occurs around 492nm (cyan).</li>
+              </ul>
+            </div>
+
+            <!-- Deuteranopia -->
+            <div class="edu-state" data-vision="deuteranopia">
+              <h3 class="edu-title">Deuteranopia</h3>
+              <p class="edu-desc">The most common form of dichromacy. The **Medium-wavelength (M-cone)** photoreceptors are completely absent, making greens indistinguishable.</p>
+              
+              <div class="edu-stats">
+                <div class="stat-item">
+                  <span class="stat-num">~1.0%</span>
+                  <span class="stat-lbl">Male Prevalence</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-num">~0.01%</span>
+                  <span class="stat-lbl">Female Prevalence</span>
+                </div>
+              </div>
+              
+              <h4 class="detail-subtitle">Visual Characteristics</h4>
+              <ul class="edu-details-list">
+                <li>Reds, oranges, yellows, and greens shift to various shades of yellow/brown.</li>
+                <li>Bright greens appear yellow-grey or beige.</li>
+                <li>Purples and violets are seen as blue.</li>
+                <li>Neutral point occurs around 498nm (bluish-cyan).</li>
+              </ul>
+            </div>
+
+            <!-- Tritanopia -->
+            <div class="edu-state" data-vision="tritanopia">
+              <h3 class="edu-title">Tritanopia</h3>
+              <p class="edu-desc">A rare form of color deficiency where the **Short-wavelength (S-cone)** photoreceptors are missing. Affects blue-yellow color perception.</p>
+              
+              <div class="edu-stats">
+                <div class="stat-item">
+                  <span class="stat-num">~0.008%</span>
+                  <span class="stat-lbl">Male Prevalence</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-num">~0.008%</span>
+                  <span class="stat-lbl">Female Prevalence</span>
+                </div>
+              </div>
+              
+              <h4 class="detail-subtitle">Visual Characteristics</h4>
+              <ul class="edu-details-list">
+                <li>Blue is perceived as green or teal.</li>
+                <li>Yellow is perceived as pink, white, or light grey.</li>
+                <li>Vibrant purples and pinks appear as dark red or orange.</li>
+                <li>Neutral point occurs in the yellow region around 570nm.</li>
+              </ul>
+            </div>
+
+            <!-- Achromatopsia -->
+            <div class="edu-state" data-vision="achromatopsia">
+              <h3 class="edu-title">Achromatopsia</h3>
+              <p class="edu-desc">Total color-blindness. In complete achromatopsia, all three cone classes are non-functional, and vision is handled solely by rod cells.</p>
+              
+              <div class="edu-stats">
+                <div class="stat-item">
+                  <span class="stat-num">&lt; 0.003%</span>
+                  <span class="stat-lbl">Global Prevalence</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-num">1 in 30k</span>
+                  <span class="stat-lbl">Typical Frequency</span>
+                </div>
+              </div>
+              
+              <h4 class="detail-subtitle">Visual Characteristics</h4>
+              <ul class="edu-details-list">
+                <li>The world is viewed entirely in shades of black, grey, and white.</li>
+                <li>Typically accompanied by high sensitivity to light (photophobia).</li>
+                <li>Low visual acuity because rod cells are sparse in the fovea.</li>
+                <li>Colors are perceived purely by their brightness (luminance).</li>
+              </ul>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Actions Panel -->
+        <section class="control-card action-card">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export Options
+          </h2>
+          
+          <div class="action-grid">
+            <button class="action-btn" id="btn-download-sim">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Download Simulated
+            </button>
+            <button class="action-btn outline" id="btn-download-comp">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line></svg>
+              Download Side-by-Side
+            </button>
+          </div>
+        </section>
+
+      </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+      <p>&copy; 2026 Varna Drishti. Built for digital accessibility awareness. Pure light theme.</p>
+      <div class="footer-links">
+        <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" target="_blank" rel="noopener">WCAG Guidelines</a>
+        <span class="bullet">&bull;</span>
+        <a href="https://daltonlens.org/" target="_blank" rel="noopener">DaltonLens Science</a>
+      </div>
+    </footer>
+
+    <!-- Hidden canvas elements for pixel operations, eyedropper, and image downloading -->
+    <canvas id="hidden-canvas" style="display: none;"></canvas>
+    <canvas id="export-canvas" style="display: none;"></canvas>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
